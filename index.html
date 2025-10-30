@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Партнер Програміста: Онлайн HTML-Редактор</title>
+    <style>
+        /* === Стилі CSS === */
+        :root {
+            --primary-color: #007bff;
+            --bg-dark: #2c3e50;
+            --editor-bg: #34495e;
+            --text-color: #ecf0f1;
+            --border-color: #1abc9c;
+            --header-height: 50px;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-dark);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden; /* Запобігаємо прокрутці всього тіла */
+        }
+
+        /* Панель інструментів */
+        .toolbar {
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+            background-color: var(--editor-bg);
+            border-bottom: 2px solid var(--border-color);
+            gap: 10px;
+        }
+
+        .toolbar-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-right: auto;
+            color: var(--border-color);
+        }
+
+        .toolbar button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.2s;
+        }
+
+        .toolbar button:hover {
+            background-color: #0056b3;
+        }
+
+        .toolbar #clearBtn {
+            background-color: #e74c3c; /* Червона для очищення */
+        }
+        .toolbar #clearBtn:hover {
+            background-color: #c0392b;
+        }
+
+        /* Основний контейнер для редакторів і результату */
+        .main-container {
+            display: flex;
+            flex-grow: 1; /* Займає всю доступну висоту */
+        }
+
+        /* Контейнер для редакторів (займає 50% ширини) */
+        .editors-container {
+            display: grid;
+            grid-template-rows: repeat(3, 1fr); /* Три рівні рядки */
+            width: 50%;
+            height: 100%;
+            box-sizing: border-box;
+            border-right: 1px solid var(--border-color);
+        }
+
+        /* Редактор (textarea) */
+        .editor-area {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            border-bottom: 1px solid #44688b; /* Розділювачі між редакторами */
+        }
+
+        .editor-area:last-child {
+            border-bottom: none;
+        }
+
+        .editor-title {
+            padding: 5px 10px;
+            background-color: #21303e;
+            font-size: 0.9em;
+            color: #bdc3c7;
+            text-transform: uppercase;
+        }
+
+        textarea {
+            flex-grow: 1; /* Займає весь простір, що залишився */
+            width: 100%;
+            padding: 10px;
+            box-sizing: border-box;
+            border: none;
+            resize: none;
+            background-color: var(--editor-bg);
+            color: var(--text-color);
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 14px;
+            outline: none;
+            line-height: 1.4;
+        }
+
+        /* Область результату (займає 50% ширини) */
+        .result-container {
+            width: 50%;
+            height: 100%;
+            box-sizing: border-box;
+        }
+
+        #resultFrame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background-color: white; /* Для видимості результату */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="toolbar">
+        <div class="toolbar-title">💻 Партнер-Редактор</div>
+        <button id="insertBtn" onclick="insertTemplate()">Вставити шаблон</button>
+        <button id="clearBtn" onclick="clearCode()">Очистити</button>
+        <button id="runBtn" onclick="runCode()">▶ Виконати</button>
+    </div>
+
+    <div class="main-container">
+        <div class="editors-container">
+            <div class="editor-area">
+                <div class="editor-title">HTML</div>
+                <textarea id="htmlCode" oninput="saveCode()"></textarea>
+            </div>
+
+            <div class="editor-area">
+                <div class="editor-title">CSS</div>
+                <textarea id="cssCode" oninput="saveCode()"></textarea>
+            </div>
+
+            <div class="editor-area">
+                <div class="editor-title">JS</div>
+                <textarea id="jsCode" oninput="saveCode()"></textarea>
+            </div>
+        </div>
+
+        <div class="result-container">
+            <iframe id="resultFrame"></iframe>
+        </div>
+    </div>
+
+  <script>
+const htmlEditor = document.getElementById('htmlCode');
+const cssEditor = document.getElementById('cssCode');
+const jsEditor = document.getElementById('jsCode');
+const resultFrame = document.getElementById('resultFrame');
+
+const defaultTemplate = {
+    html: '<h1>Привіт, Світе!</h1>\n<p id="message">Я — твій Партнер-Програміст.</p>',
+    css: 'body {\n  font-family: sans-serif;\n  padding: 20px;\n}\nh1{color:navy;}',
+    js: 'document.getElementById("message").style.color="orange";'
+};
+
+function runCode() {
+    const html = htmlEditor.value;
+    const css = cssEditor.value;
+    const js = jsEditor.value;
+
+    const combinedCode = `
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>${css}</style>
+</head>
+<body>
+${html}
+<script>
+try{
+${js}
+}catch(e){
+document.body.insertAdjacentHTML('beforeend',
+'<pre style="color:red;">JS Error: '+e.message+'</pre>');
+}
+<\/script>
+</body>
+</html>
+`.trim();
+
+    resultFrame.srcdoc = combinedCode;
+}
+
+function clearCode() {
+    if(confirm("Очистити код?")){
+        htmlEditor.value = "";
+        cssEditor.value = "";
+        jsEditor.value = "";
+        resultFrame.srcdoc = "";
+    }
+}
+
+function insertTemplate() {
+    htmlEditor.value = defaultTemplate.html;
+    cssEditor.value = defaultTemplate.css;
+    jsEditor.value = defaultTemplate.js;
+    runCode();
+}
+</script>
+
+
+</body>
+</html>
+
